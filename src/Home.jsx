@@ -1,9 +1,19 @@
 import { useEffect, useState } from "react";
 import { supabase } from "./supabaseClient";
+import RoomDetails from "./RoomDetails";
 
 function Home() {
   const [rooms, setRooms] = useState([]);
   const [loading, setLoading] = useState(true);
+
+  //  MISSING STATES
+  const [search, setSearch] = useState("");
+  const [selectedRoom, setSelectedRoom] = useState(null);
+
+  // FILTERED ROOMS
+  const filteredRooms = rooms.filter((room) =>
+    room.location.toLowerCase().includes(search.toLowerCase())
+  );
 
   useEffect(() => {
     const fetchRooms = async () => {
@@ -23,46 +33,55 @@ function Home() {
 
   if (loading) return <p>Loading rooms...</p>;
 
+  //  DETAILS PAGE
+  if (selectedRoom) {
+    return (
+      <RoomDetails room={selectedRoom} onBack={() => setSelectedRoom(null)} />
+    );
+  }
+
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Available Rooms</h2>
+    <>
+      {/* HERO */}
+      <div className="hero">
+        <h2>Find a place you’ll love to stay</h2>
+        <p>Comfortable rooms curated for modern living.</p>
 
-      {rooms.length === 0 && <p>No rooms available.</p>}
-
-      {rooms.map((room) => (
-        <div
-          key={room.id}
-          style={{
-            border: "1px solid #444",
-            borderRadius: "8px",
-            padding: "15px",
-            marginBottom: "15px",
-          }}
-        >
-          <img
-            src={room.image_url}
-            alt="Room"
-            style={{ width: "100%", maxWidth: "300px" }}
+        <div className="search-box">
+          <input
+            placeholder="Search by location"
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
           />
-          <h3>{room.title}</h3>
-          <p>
-            <b>Location:</b> {room.location}
-          </p>
-          <p>
-            <b>Rent:</b> ₹{room.rent}
-          </p>
-          <p>
-            <b>Type:</b> {room.property_type}
-          </p>
-          <p>
-            <b>Tenant:</b> {room.tenant_preference}
-          </p>
-          <p>
-            <b>Contact:</b> {room.contact}
-          </p>
         </div>
-      ))}
-    </div>
+      </div>
+
+      {/* ROOM GRID */}
+      <div className="room-grid">
+        {filteredRooms.map((room) => (
+          <div
+            className="room-card"
+            key={room.id}
+            onClick={() => setSelectedRoom(room)}
+            style={{ cursor: "pointer" }}
+          >
+            <img src={room.image_url} alt="Room" />
+
+            <div className="room-card-content">
+              <h3>{room.title}</h3>
+              <p className="location">{room.location}</p>
+
+              <div className="card-footer">
+                <span>₹{room.rent}</span>
+                <span>{room.property_type}</span>
+              </div>
+            </div>
+          </div>
+        ))}
+
+        {filteredRooms.length === 0 && <p>No rooms match your search.</p>}
+      </div>
+    </>
   );
 }
 

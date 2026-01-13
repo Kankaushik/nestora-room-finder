@@ -1,16 +1,70 @@
-# React + Vite
+_Nestora – Room Listing Platform_
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+#Overview
 
-Currently, two official plugins are available:
+Nestora is a full-stack web application designed to facilitate the discovery, listing, and management of rental rooms. The platform enables users to browse available accommodations, while authenticated users can securely list, update, and manage their own room entries. The application emphasizes clarity, data security, and a structured user experience.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+#Objectives
 
-## React Compiler
+To provide a simple and reliable platform for listing rental rooms.
+To implement secure user authentication and authorization.
+To ensure data ownership and integrity using backend-level security.
+To deliver a clean and responsive user interface suitable for real-world usage.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+#Key Features
+\*User Authentication
+Email and password-based authentication using Supabase.
+Session handling with login and logout functionality.
+Restricted access to listing management features for authenticated users.
 
-## Expanding the ESLint configuration
+\*Room Listings:
+Public access to view available room listings.
+Dedicated room details page displaying location, rent, property type, and contact information.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+\*Listing Management:
+Authenticated users can add new room listings.
+Users can view all rooms they have listed under “My Listings”.
+Edit and delete functionality restricted to the owner of the listing.
+
+\*Image Upload:
+Room images are uploaded and stored using Supabase Storage.
+Public image URLs are associated with room records.
+
+\*Data Security:
+Row Level Security (RLS) implemented at the database level.
+Public read access for listings.
+Insert, update, and delete operations restricted to the record owner using auth.uid().
+
+\*Technology Stack:
+
+\*Frontend:
+React (Vite)
+JavaScript
+Custom CSS
+
+\*Backend:
+Supabase
+PostgreSQL database
+Authentication (Email/Password)
+Storage for image uploads
+Row Level Security (RLS)
+
+#Application Structure
+src/
+│── App.jsx
+│── Home.jsx
+│── AddRoom.jsx
+│── MyListings.jsx
+│── EditRoom.jsx
+│── RoomDetails.jsx
+│── Auth.jsx
+│── supabaseClient.js
+│── index.css
+
+#Database Design and Security
+
+Each room record contains a user_id column referencing the authenticated user
+Row Level Security policies ensure:
+All users can read room listings.
+Only authenticated users can insert new listings.
+Users can update or delete only the listings they own.

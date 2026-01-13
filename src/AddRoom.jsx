@@ -11,7 +11,12 @@ function AddRoom() {
     contact: "",
   });
 
-  const [image, setImage] = useState(null);
+  <input
+    type="file"
+    multiple
+    onChange={(e) => setImages([...e.target.files])}
+  />;
+
   const [loading, setLoading] = useState(false);
 
   const handleChange = (e) => {
@@ -20,34 +25,49 @@ function AddRoom() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+
+    if (!image) {
+      alert("Please select an image");
+      return;
+    }
+
     setLoading(true);
 
     try {
-      // 1. Upload image
+      // Upload image
       const fileName = `${Date.now()}-${image.name}`;
+
       const { error: uploadError } = await supabase.storage
         .from("room-images")
         .upload(fileName, image);
 
       if (uploadError) throw uploadError;
 
-      // 2. Get public URL
-      const { data } = supabase.storage
+      // Get public URL
+      const { data: imageData } = supabase.storage
         .from("room-images")
         .getPublicUrl(fileName);
 
-      // 3. Insert room data
+      const image_url = imageData.publicUrl;
+
+      //  Get logged-in user
+      const { data: userData } = await supabase.auth.getUser();
+      const user = userData.user;
+
+      //  Insert room
       const { error } = await supabase.from("rooms").insert([
         {
           ...form,
-          rent: Number(form.rent),
-          image_url: data.publicUrl,
+          image_url,
+          user_id: user.id,
         },
       ]);
 
       if (error) throw error;
 
       alert("Room added successfully!");
+
+      // Reset form
       setForm({
         title: "",
         location: "",
@@ -65,73 +85,77 @@ function AddRoom() {
   };
 
   return (
-    <div style={{ padding: "20px" }}>
-      <h2>Add Room</h2>
+    <div className="addroom-page">
+      <div className="addroom-card">
+        <h2>Add a New Room</h2>
+        <p className="addroom-subtitle">
+          Fill in the details below to publish your room listing.
+        </p>
 
-      <form onSubmit={handleSubmit}>
-        <input
-          name="title"
-          placeholder="Title"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="location"
-          placeholder="Location"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="rent"
-          type="number"
-          placeholder="Rent"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="property_type"
-          placeholder="Property Type"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="tenant_preference"
-          placeholder="Tenant Preference"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
-        <input
-          name="contact"
-          placeholder="Contact Number"
-          onChange={handleChange}
-          required
-        />
-        <br />
-        <br />
+        <form onSubmit={handleSubmit}>
+          <div className="form-group">
+            <input
+              placeholder="Room title"
+              name="title"
+              value={form.title}
+              onChange={handleChange}
+              required
+            />
+            <input
+              placeholder="Location"
+              name="location"
+              value={form.location}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <input
-          type="file"
-          accept="image/*"
-          onChange={(e) => setImage(e.target.files[0])}
-          required
-        />
-        <br />
-        <br />
+          <div className="form-group">
+            <input
+              placeholder="Monthly rent"
+              name="rent"
+              value={form.rent}
+              onChange={handleChange}
+              required
+            />
+            <input
+              placeholder="Property type (PG, 1BHK…) "
+              name="property_type"
+              value={form.property_type}
+              onChange={handleChange}
+              required
+            />
+          </div>
 
-        <button type="submit" disabled={loading}>
-          {loading ? "Adding..." : "Add Room"}
-        </button>
-      </form>
+          <input
+            placeholder="Tenant preference"
+            name="tenant_preference"
+            value={form.tenant_preference}
+            onChange={handleChange}
+          />
+
+          <input
+            placeholder="Contact number"
+            name="contact"
+            value={form.contact}
+            onChange={handleChange}
+            required
+          />
+
+          <div className="file-upload">
+            <label>Room image</label>
+            <input
+              type="file"
+              accept="image/*"
+              onChange={(e) => setImage(e.target.files[0])}
+            />
+          </div>
+
+          <button type="submit" disabled={loading}>
+            {loading ? "Publishing..." : "Publish Room"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
